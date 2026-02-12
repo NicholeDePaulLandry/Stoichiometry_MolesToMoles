@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stoichiometry: Moles to Moles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Cambria', 'Georgia', serif;
+        }
+
+        /* Input Highlighting */
+        .is-correct {
+            border-color: #22c55e !important;
+            background-color: #f0fdf4 !important;
+            color: #166534 !important;
+        }
+
+        .is-incorrect {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #991b1b !important;
+        }
+
+        /* Redesigned Railroad Track to be more compact */
+        .railroad-track {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 10px;
+            overflow-x: auto;
+        }
+
+        .track-section {
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #000;
+            justify-content: stretch;
+        }
+
+        .track-section.last-column {
+            border-right: none;
+        }
+
+        .track-section:first-child {
+            border-left: none; 
+        }
+
+        .track-cell {
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 240px; 
+            height: 100px;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 4px; 
+            width: 100%;
+            justify-content: center;
+        }
+
+        .top-cell {
+            border-bottom: 2px solid #000;
+        }
+
+        .shaded-cell {
+            background-color: #3f3f3f;
+            width: 100%;
+            height: 100%;
+        }
+
+        .railroad-equals {
+            font-size: 2rem;
+            padding: 0 20px;
+            color: #000;
+            margin-top: -5px;
+        }
+
+        .final-answer-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            min-width: 280px;
+            padding-bottom: 15px;
+        }
+
+        .underline-box {
+            border-bottom: 2px solid #000;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 8px;
+        }
+
+        /* Scaled down Inputs */
+        .rr-input-val {
+            width: 85px; 
+            text-align: center;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 4px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .rr-input-text {
+            width: 80px; 
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 4px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        /* Ratio Card Styling */
+        .ratio-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-6">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <header class="text-center">
+            <h1 class="text-3xl font-bold text-slate-800 mb-1">Stoichiometry: Moles to Moles</h1>
+        </header>
+
+        <section class="bg-white p-6 rounded-2xl shadow-lg border border-slate-200">
+            <!-- 1. Balancing -->
+            <div class="mb-10">
+                <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <span class="bg-slate-800 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">1</span>
+                    Balance the Chemical Reaction
+                </h3>
+                <div id="balancing-inputs" class="bg-slate-50 p-6 rounded-xl border border-slate-100 flex flex-wrap items-center justify-center gap-3"></div>
+                <button onclick="checkBalancing()" class="mt-3 w-full bg-slate-800 text-white py-2 rounded-lg hover:bg-slate-700 transition font-bold text-sm">Verify Coefficients</button>
+            </div>
+
+            <!-- 2. Type -->
+            <div class="mb-10">
+                <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <span class="bg-slate-800 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">2</span>
+                    Classify the Reaction
+                </h3>
+                <div class="flex gap-3">
+                    <select id="reaction-type" class="flex-grow p-3 border border-slate-200 rounded-lg outline-none text-base transition-colors">
+                        <option value="">Choose reaction type...</option>
+                        <option value="synthesis">Synthesis</option>
+                        <option value="decomposition">Decomposition</option>
+                        <option value="single-replacement">Single Replacement</option>
+                        <option value="double-replacement">Double Replacement</option>
+                        <option value="combustion">Combustion</option>
+                    </select>
+                    <button onclick="checkType()" class="px-6 bg-slate-600 text-white rounded-lg hover:bg-slate-700 font-bold transition text-sm">Check</button>
+                </div>
+            </div>
+
+            <!-- 3. Ratios -->
+            <div class="mb-10">
+                <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <span class="bg-slate-800 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs">3</span>
+                    Stoichiometric Mole Ratios
+                </h3>
+                <div id="all-ratios-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <button onclick="checkAllRatios()" class="mt-4 w-full bg-slate-200 text-slate-700 py-2 rounded-lg hover:bg-slate-300 font-bold transition text-sm">Validate All Ratios</button>
+            </div>
+
+            <!-- 4. The Calculation -->
+            <div class="pt-6 border-t border-slate-100">
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-start gap-2">
+                    <span class="bg-blue-600 text-white w-6 h-6 rounded-full flex-shrink-0 flex items-center justify-center text-xs mt-1">4</span>
+                    <div class="flex flex-col gap-1">
+                        <span id="problem-text-railroad" class="italic leading-snug">Loading problem text...</span>
+                        <span class="text-xs font-normal text-slate-500">(Round final answer to the thousandths place: 0.000)</span>
+                    </div>
+                </h3>
+                
+                <div class="railroad-track">
+                    <!-- Column 1: Given -->
+                    <div class="track-section">
+                        <div class="track-cell top-cell">
+                            <div class="input-row">
+                                <input type="number" step="0.001" id="rr-v1" class="rr-input-val" placeholder="0.000">
+                                <input type="text" id="rr-u1" class="rr-input-text" placeholder="unit">
+                                <input type="text" id="rr-l1" class="rr-input-text" placeholder="label">
+                            </div>
+                        </div>
+                        <div class="track-cell p-0">
+                            <div class="shaded-cell"></div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Ratio -->
+                    <div class="track-section last-column">
+                        <div class="track-cell top-cell">
+                            <div class="input-row">
+                                <input type="number" id="rr-v2" class="rr-input-val" placeholder="#">
+                                <input type="text" id="rr-u2" class="rr-input-text" placeholder="unit">
+                                <input type="text" id="rr-l2" class="rr-input-text" placeholder="label">
+                            </div>
+                        </div>
+                        <div class="track-cell">
+                            <div class="input-row">
+                                <input type="number" id="rr-v3" class="rr-input-val" placeholder="#">
+                                <input type="text" id="rr-u3" class="rr-input-text" placeholder="unit">
+                                <input type="text" id="rr-l3" class="rr-input-text" placeholder="label">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="railroad-equals">=</div>
+
+                    <!-- Final Answer -->
+                    <div class="final-answer-section">
+                        <div class="underline-box">
+                            <div class="input-row">
+                                <input type="number" step="0.001" id="rr-ans" class="rr-input-val w-28 text-lg border border-slate-300 bg-white" placeholder="0.000">
+                                <input type="text" id="rr-u-ans" class="rr-input-text w-14" placeholder="unit">
+                                <input type="text" id="rr-l-ans" class="rr-input-text w-20" placeholder="label">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="checkRailroad()" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold hover:bg-green-700 shadow-lg transition text-lg mt-4">SUBMIT SOLUTION</button>
+            </div>
+        </section>
+
+        <div id="feedback" class="hidden p-4 rounded-xl text-center font-bold shadow-sm"></div>
+
+        <div class="text-center pb-8">
+            <button onclick="nextProblem()" class="text-slate-400 hover:text-blue-600 transition text-sm flex items-center justify-center gap-2 mx-auto">
+                Next Problem
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function formatFormula(formula) {
+            return formula.replace(/(\d+)/g, '<sub>$1</sub>');
+        }
+
+        const problems = [
+            {
+                text: "If 1.225 moles of H<sub>2</sub> react with N<sub>2</sub>, how many moles of NH<sub>3</sub> are produced?",
+                equation: ["N2", "H2", "NH3"],
+                coefficients: [1, 3, 2],
+                type: "synthesis",
+                givenValue: 1.225,
+                givenLabel: "H2",
+                targetLabel: "NH3"
+            },
+            {
+                text: "How many moles of H<sub>2</sub>O are produced from 0.450 moles of CH<sub>4</sub> reacting with O<sub>2</sub>?",
+                equation: ["CH4", "O2", "CO2", "H2O"],
+                coefficients: [1, 2, 1, 2],
+                type: "combustion",
+                givenValue: 0.450,
+                givenLabel: "CH4",
+                targetLabel: "H2O"
+            },
+            {
+                text: "If 2.155 moles of KClO<sub>3</sub> decompose, how many moles of O<sub>2</sub> are released?",
+                equation: ["KClO3", "KCl", "O2"],
+                coefficients: [2, 2, 3],
+                type: "decomposition",
+                givenValue: 2.155,
+                givenLabel: "KClO3",
+                targetLabel: "O2"
+            },
+            {
+                text: "If 0.825 moles of Mg react with HCl, how many moles of H<sub>2</sub> gas are produced?",
+                equation: ["Mg", "HCl", "MgCl2", "H2"],
+                coefficients: [1, 2, 1, 1],
+                type: "single-replacement",
+                givenValue: 0.825,
+                givenLabel: "Mg",
+                targetLabel: "H2"
+            },
+            {
+                text: "How many moles of AgCl are formed from 3.010 moles of AgNO<sub>3</sub> reacting with NaCl?",
+                equation: ["AgNO3", "NaCl", "AgCl", "NaNO3"],
+                coefficients: [1, 1, 1, 1],
+                type: "double-replacement",
+                givenValue: 3.010,
+                givenLabel: "AgNO3",
+                targetLabel: "AgCl"
+            }
+        ];
+
+        let currentProblem = null;
+
+        function init() {
+            currentProblem = problems[Math.floor(Math.random() * problems.length)];
+            document.getElementById('problem-text-railroad').innerHTML = currentProblem.text;
+            
+            const bContainer = document.getElementById('balancing-inputs');
+            bContainer.innerHTML = '';
+            currentProblem.equation.forEach((species, index) => {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'w-10 p-1 border border-slate-300 rounded text-center coefficient-input text-lg font-bold transition-all';
+                input.placeholder = ''; 
+                bContainer.appendChild(input);
+                
+                const label = document.createElement('span');
+                label.innerHTML = formatFormula(species);
+                label.className = 'mx-1 font-bold text-xl';
+                bContainer.appendChild(label);
+                
+                if (index < currentProblem.equation.length - 1) {
+                    const separator = document.createElement('span');
+                    separator.className = 'mx-1 font-bold text-xl text-slate-400';
+                    const isDecomp = currentProblem.type === 'decomposition';
+                    const arrowAt = isDecomp ? 0 : (currentProblem.type === 'combustion' ? 1 : 1);
+                    separator.innerHTML = (index === arrowAt) ? '&rarr;' : '+';
+                    bContainer.appendChild(separator);
+                }
+            });
+
+            const rContainer = document.getElementById('all-ratios-container');
+            rContainer.innerHTML = '';
+            const speciesList = currentProblem.equation;
+            for (let i = 0; i < speciesList.length; i++) {
+                for (let j = 0; j < speciesList.length; j++) {
+                    if (i === j) continue;
+                    const ratioDiv = document.createElement('div');
+                    ratioDiv.className = 'p-4 bg-slate-50 border rounded-lg flex flex-col items-center';
+                    ratioDiv.innerHTML = `
+                        <div class="ratio-row">
+                            <input type="number" class="ratio-input-num w-12 border text-center text-sm p-1 font-bold transition-all" data-correct="${currentProblem.coefficients[i]}">
+                            <span class="text-xs font-semibold">mol ${speciesList[i]}</span>
+                        </div>
+                        <div class="w-full h-px bg-slate-400 my-2"></div>
+                        <div class="ratio-row">
+                            <input type="number" class="ratio-input-den w-12 border text-center text-sm p-1 font-bold transition-all" data-correct="${currentProblem.coefficients[j]}">
+                            <span class="text-xs font-semibold">mol ${speciesList[j]}</span>
+                        </div>
+                    `;
+                    rContainer.appendChild(ratioDiv);
+                }
+            }
+        }
+
+        function setFieldStatus(element, isCorrect) {
+            element.classList.remove('is-correct', 'is-incorrect');
+            element.classList.add(isCorrect ? 'is-correct' : 'is-incorrect');
+        }
+
+        function showFeedback(msg, type) {
+            const fb = document.getElementById('feedback');
+            fb.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            if (!msg) return;
+            fb.innerText = msg;
+            fb.classList.add(type === 'success' ? 'bg-green-100' : 'bg-red-100', type === 'success' ? 'text-green-800' : 'text-red-800');
+            fb.classList.remove('hidden');
+        }
+
+        function isMoleUnitCorrect(userInput) {
+            const val = userInput.trim().toLowerCase();
+            return val === 'mol' || val === 'moles';
+        }
+
+        function checkBalancing() {
+            const inputs = document.querySelectorAll('.coefficient-input');
+            let overallCorrect = true;
+            inputs.forEach((input, i) => {
+                const isCorrect = (parseInt(input.value) || 1) === currentProblem.coefficients[i];
+                setFieldStatus(input, isCorrect);
+                if (!isCorrect) overallCorrect = false;
+            });
+            showFeedback(overallCorrect ? "Equation balanced!" : "Check atom counts.", overallCorrect ? "success" : "error");
+        }
+
+        function checkType() {
+            const el = document.getElementById('reaction-type');
+            const isCorrect = el.value === currentProblem.type;
+            setFieldStatus(el, isCorrect);
+            showFeedback(isCorrect ? "Correct classification!" : "Try another reaction type.", isCorrect ? "success" : "error");
+        }
+
+        function checkAllRatios() {
+            const nums = document.querySelectorAll('.ratio-input-num');
+            const dens = document.querySelectorAll('.ratio-input-den');
+            let allCorrect = true;
+            
+            nums.forEach((input, idx) => {
+                const correctNum = parseInt(input.dataset.correct);
+                const correctDen = parseInt(dens[idx].dataset.correct);
+                const valNum = parseInt(input.value);
+                const valDen = parseInt(dens[idx].value);
+                
+                const isCorrect = (valNum === correctNum && valDen === correctDen);
+                setFieldStatus(input, valNum === correctNum);
+                setFieldStatus(dens[idx], valDen === correctDen);
+                
+                if (!isCorrect) allCorrect = false;
+            });
+
+            showFeedback(allCorrect ? "All mole ratios are correct!" : "Some ratios are incorrect.", allCorrect ? "success" : "error");
+        }
+
+        function checkRailroad() {
+            const v1El = document.getElementById('rr-v1');
+            const u1El = document.getElementById('rr-u1');
+            const l1El = document.getElementById('rr-l1');
+            const v2El = document.getElementById('rr-v2');
+            const v3El = document.getElementById('rr-v3');
+            const u2El = document.getElementById('rr-u2');
+            const l2El = document.getElementById('rr-l2');
+            const u3El = document.getElementById('rr-u3');
+            const l3El = document.getElementById('rr-l3');
+            
+            const ansEl = document.getElementById('rr-ans');
+            const uAnsEl = document.getElementById('rr-u-ans');
+            const lAnsEl = document.getElementById('rr-l-ans');
+
+            const targetIdx = currentProblem.equation.indexOf(currentProblem.targetLabel);
+            const givenIdx = currentProblem.equation.indexOf(currentProblem.givenLabel);
+            const correctRatioNum = currentProblem.coefficients[targetIdx];
+            const correctRatioDen = currentProblem.coefficients[givenIdx];
+            
+            // Expected answer calculation
+            const rawExpectedAns = (currentProblem.givenValue * correctRatioNum) / correctRatioDen;
+            const roundedExpectedAns = Math.round(rawExpectedAns * 1000) / 1000;
+
+            const v1Correct = Math.abs(parseFloat(v1El.value) - currentProblem.givenValue) < 0.0001;
+            const u1Correct = isMoleUnitCorrect(u1El.value);
+            const l1Correct = l1El.value.trim().toLowerCase() === currentProblem.givenLabel.toLowerCase();
+            setFieldStatus(v1El, v1Correct);
+            setFieldStatus(u1El, u1Correct);
+            setFieldStatus(l1El, l1Correct);
+
+            const v2Correct = parseInt(v2El.value) === correctRatioNum;
+            const u2Correct = isMoleUnitCorrect(u2El.value);
+            const l2Correct = l2El.value.trim().toLowerCase() === currentProblem.targetLabel.toLowerCase();
+            const v3Correct = parseInt(v3El.value) === correctRatioDen;
+            const u3Correct = isMoleUnitCorrect(u3El.value);
+            const l3Correct = l3El.value.trim().toLowerCase() === currentProblem.givenLabel.toLowerCase();
+            
+            setFieldStatus(v2El, v2Correct);
+            setFieldStatus(u2El, u2Correct);
+            setFieldStatus(l2El, l2Correct);
+            setFieldStatus(v3El, v3Correct);
+            setFieldStatus(u3El, u3Correct);
+            setFieldStatus(l3El, l3Correct);
+
+            // Ans check with precision
+            const userAns = parseFloat(ansEl.value);
+            const ansCorrect = Math.abs(userAns - roundedExpectedAns) < 0.0001;
+            const uAnsCorrect = isMoleUnitCorrect(uAnsEl.value);
+            const lAnsCorrect = lAnsEl.value.trim().toLowerCase() === currentProblem.targetLabel.toLowerCase();
+            
+            setFieldStatus(ansEl, ansCorrect);
+            setFieldStatus(uAnsEl, uAnsCorrect);
+            setFieldStatus(lAnsEl, lAnsCorrect);
+
+            const allCorrect = v1Correct && u1Correct && l1Correct && v2Correct && u2Correct && l2Correct && v3Correct && u3Correct && l3Correct && ansCorrect && uAnsCorrect && lAnsCorrect;
+
+            if (allCorrect) {
+                showFeedback("Excellent! Your calculation and rounding are correct.", "success");
+            } else {
+                showFeedback("Check the fields highlighted in red. Ensure the final answer is rounded to the thousandths place.", "error");
+            }
+        }
+
+        function nextProblem() {
+            location.reload();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
